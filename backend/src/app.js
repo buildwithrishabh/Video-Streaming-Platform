@@ -5,6 +5,7 @@ import pinoHttp from "pino-http";
 import { logger } from "./shared/logger/logger.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { uploadRouter } from "./modules/uploads/uploads.routes.js";
 import { errorMiddleware } from "./shared/middleware/errorMiddleware.js";
 import { AppError } from "./shared/errors/AppError.js";
 
@@ -24,6 +25,7 @@ export function createApp() {
 
   app.use("/health", healthRouter);
   app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/uploads", uploadRouter);
 
   // 404 handler
   app.use((_req, _res, next) => {
