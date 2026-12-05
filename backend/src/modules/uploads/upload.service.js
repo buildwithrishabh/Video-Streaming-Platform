@@ -3,6 +3,7 @@ import { Video } from "../video/video.model.js";
 import { UploadSession } from "./uploadSession.model.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import * as r2 from "../../shared/storage/r2.client.js";
+import { enqueueVideoProcessing } from "../../queue/video.queue.js";
 
 const PART_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB per part (R2 minimum is 5 MB last part )
 const MAX_FILE_SIZE_BYTES = 500 * 1024 * 1024; // 500 MB
@@ -148,7 +149,7 @@ export async function completeUpload(sessionId, ownerId, parts) {
 
   await Video.findByIdAndUpdate(session.videoId, { status: "QUEUED" });
 
-  // NOTE: In Phase 3, we will enqueue the BullMQ transcode job right here!
+  await enqueueVideoProcessing(session.videoId);
   return { videoId: session.videoId, status: "QUEUED" };
 }
 

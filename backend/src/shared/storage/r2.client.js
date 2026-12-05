@@ -5,6 +5,9 @@ import {
   CompleteMultipartUploadCommand,
   AbortMultipartUploadCommand,
 } from "@aws-sdk/client-s3";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { createWriteStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
 
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "../../config/env.js";
@@ -68,4 +71,13 @@ export async function abortMultipartUploadCommand(key, uploadId) {
   });
 
   return r2Client.send(command);
+}
+
+export async function downloadObjectToFile(key, destinationPath) {
+  const command = new GetObjectCommand({
+    Bucket: env.R2_BUCKET_NAME,
+    Key: key,
+  });
+  const response = await r2Client.send(command);
+  await pipeline(response.Body , createWriteStream(destinationPath));
 }
